@@ -228,5 +228,83 @@ artifacts/results/reproduced_final/hard_benchmark/presentation_plots/
 
 Retraining is not required to inspect or evaluate the exact checkpoints used in the report.
 
-To evaluate the included Guided
+To evaluate the included Guided SAC and Guided TD3 checkpoints, run:
+
+```bash
+MPLCONFIGDIR=.mplconfig python evaluate_hard_benchmark.py \
+  --guided-results guided_long_hard_20261201 \
+  --episodes 20 \
+  --residual-scale 0.08 \
+  --speeds 0.035,0.045,0.050,0.055,0.060,0.070 \
+  --clearances 0.018,0.016,0.014,0.012,0.010,0.009
+```
+
+To recreate the training and method-comparison plots from the included data, run:
+
+```bash
+MPLCONFIGDIR=.mplconfig python plot_guided_results.py \
+  --results-dir guided_long_hard_20261201
+```
+
+To recreate the individual report charts from the included data, run:
+
+```bash
+MPLCONFIGDIR=.mplconfig python create_presentation_charts.py \
+  --results guided_long_hard_20261201
+```
+
+The included final raw data can be found at:
+
+```text
+guided_long_hard_20261201/training_progress.csv
+guided_long_hard_20261201/training_runs.csv
+guided_long_hard_20261201/evaluation_episodes.csv
+guided_long_hard_20261201/method_summary.csv
+guided_long_hard_20261201/hard_benchmark/hard_evaluation_episodes.csv
+guided_long_hard_20261201/hard_benchmark/hard_method_summary.csv
+```
+
+## Record a Visual Demonstration
+
+Video recording should be run from a logged-in graphical session so MuJoCo can access the rendering context.
+
+To record a comparison video, run:
+
+```bash
+MPLCONFIGDIR=.mplconfig python record_comparison_video.py \
+  --episodes 2 \
+  --stride 4 \
+  --max-methods 3
+```
+
+Video rendering provides visual evidence of the robot's behavior but is not required to reproduce the numerical results.
+
+## Reported Results
+
+The final hard benchmark produced the following results:
+
+| Method | Success Rate | Successes | Mean Rim Contacts | Mean Episode Steps |
+|---|---:|---:|---:|---:|
+| Guided SAC | 100.0% | 720/720 | 3.2 | 46.3 |
+| Guided TD3 | 85.8% | 618/720 | 18.9 | 97.1 |
+| Scripted baseline | 80.3% | 578/720 | 13.4 | 108.7 |
+
+Guided SAC was the only method to exceed the 95% success target across the complete evaluation. It also completed placements in the fewest steps and produced the fewest box-rim contacts.
+
+The reported 100% success rate applies only to the tested simulation conditions and does not guarantee the same performance outside the evaluated parameter range or on a physical robot.
+
+Small runtime differences are expected across machines. The included CSV files and checkpoints are the exact artifacts used to create the reported tables and figures.
+
+## Final Submitted Version
+
+The version submitted for grading is identified by the GitHub release and tag:
+
+```text
+v1.0-final
+```
+
+The public repository is available at:
+
+```text
+https://github.com/ronoys/msml642-project
 ```
