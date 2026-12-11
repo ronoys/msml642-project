@@ -1,0 +1,3 @@
+method,training_steps,training_seconds,model_path
+guided_sac,60000,683.7316187910001,artifacts/results/guided_long_hard_20261201/models/guided_sac.zip
+guided_td3,60000,689.883280958,artifacts/results/guided_long_hard_20261201/models/guided_td3.zip
