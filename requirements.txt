@@ -1,0 +1,13 @@
+mujoco==3.2.7
+robosuite==1.5.2
+gymnasium==1.1.1
+stable-baselines3==2.7.1
+torch==2.8.0
+numpy==1.26.4
+pandas==2.3.3
+matplotlib==3.9.4
+opencv-python==4.11.0.86
+imageio==2.37.2
+imageio-ffmpeg==0.6.0
+pytest==8.4.2
+tensorboard==2.21.0
