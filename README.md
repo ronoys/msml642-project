@@ -1,103 +1,165 @@
 # Moving-Box Robotic Placement with Guided SAC and TD3
 
-This repository contains the exact simulation, training, evaluation, and plotting
-code used for the report **Learning to Place Items into a Moving, Tight-Fit Box
-with Deep Reinforcement Learning**.
+This repository contains the simulation, training, evaluation, and plotting code used for the report **Learning to Place Items into a Moving, Tight-Fit Box with Deep Reinforcement Learning**.
 
-The task uses a Franka Panda arm in robosuite / MuJoCo. A scripted safety
-controller tracks a moving target box and controls release. Guided SAC and Guided
-TD3 learn bounded residual Cartesian corrections. Both learned methods use
-Hindsight Experience Replay (HER), reward shaping, and a three-stage curriculum.
+The project uses a Franka Panda arm in robosuite and MuJoCo. A scripted safety controller tracks a moving target box and controls when the cube is released. Guided SAC and Guided TD3 learn bounded residual Cartesian corrections to improve the scripted controller. Both learned methods use Hindsight Experience Replay (HER), reward shaping, and curriculum learning.
 
-## Experiment
+## Reported Experiment
 
-- Algorithms: Guided SAC+HER, Guided TD3+HER, and a non-learning scripted baseline
-- Training interactions: 60,000 per learned method (120,000 total)
-- Training seed: 0
-- Residual scale: 0.08
-- Learning rate: 0.0003
-- Batch size: 128
-- Discount factor: 0.98
-- Learning starts: 500 interactions
-- HER relabeled future goals: 4
-- Training episode horizon: 220 control steps
-- Evaluation episode horizon: 240 control steps
-- Final evaluation: 720 episodes per method, 2,160 episodes total
+The project compares three methods:
 
-The final evaluation uses six conveyor speeds and six box clearances, with 20
-episodes for every speed-clearance-method combination:
+- Guided SAC with HER
+- Guided TD3 with HER
+- A non-learning scripted baseline
 
-- Speeds: 0.035, 0.045, 0.050, 0.055, 0.060, and 0.070 m/s
-- Clearances: 0.018, 0.016, 0.014, 0.012, 0.010, and 0.009 m
+The main experiment used:
 
-## Repository layout
+- **Training interactions:** 60,000 per learned method
+- **Total training interactions:** 120,000
+- **Completed training episodes:** 2,641
+- **Training seed:** 0
+- **Residual-action scale:** 0.08
+- **Learning rate:** 0.0003
+- **Batch size:** 128
+- **Discount factor:** 0.98
+- **Learning start:** After 500 interactions
+- **HER future goals per transition:** 4
+- **Training episode horizon:** 220 control steps
+- **Evaluation episode horizon:** 240 control steps
+- **Final evaluation episodes:** 720 per method
+- **Total final evaluation episodes:** 2,160
 
-- `moving_box_env.py`: custom robosuite / MuJoCo moving-box environment
-- `scripted_controller.py`: scripted baseline and safety release controller
-- `guided_env.py`: bounded residual-policy wrapper and goal-conditioned interface
-- `run_guided_experiments.py`: SAC and TD3 training with HER and curriculum learning
-- `evaluate_hard_benchmark.py`: held-out speed-clearance benchmark
-- `plot_guided_results.py`: training and method-comparison plots
-- `create_presentation_charts.py`: individual report/presentation charts
-- `record_comparison_video.py`: native robosuite comparison video
-- `validate_setup.py`: installation and environment validation
-- `validate_task_physics.py`: grasp, release, and contact checks
-- `test_environment.py`, `test_experiment_pipeline.py`: automated checks
-- `artifacts/results/guided_long_hard_20261201/`: exact checkpoints, raw data,
-  summaries, and figures used in the report
+The final evaluation used six conveyor speeds and six box clearances, with 20 episodes for every speed-clearance-method combination.
 
-## System requirements
+### Conveyor Speeds
 
-The reported run was produced with Python 3.9 on macOS. MuJoCo off-screen video
-recording requires a logged-in graphical session on macOS. Training and CSV-based
-plot generation do not require an external dataset.
+- 0.035 m/s
+- 0.045 m/s
+- 0.050 m/s
+- 0.055 m/s
+- 0.060 m/s
+- 0.070 m/s
 
-No dataset download is required. The environment generates all observations and
-evaluation data in simulation. The final SAC and TD3 checkpoints used in the
-report are stored at:
+### Box Clearances
+
+- 0.018 m
+- 0.016 m
+- 0.014 m
+- 0.012 m
+- 0.010 m
+- 0.009 m
+
+## Repository Structure
+
+- `moving_box_env.py`: Custom robosuite and MuJoCo moving-box environment
+- `scripted_controller.py`: Scripted baseline and safety release controller
+- `guided_env.py`: Bounded residual-policy wrapper and goal-conditioned interface
+- `run_guided_experiments.py`: Guided SAC and TD3 training with HER and curriculum learning
+- `evaluate_hard_benchmark.py`: Held-out speed and clearance evaluation
+- `plot_guided_results.py`: Training curves and method-comparison plots
+- `create_presentation_charts.py`: Individual report and presentation charts
+- `record_comparison_video.py`: Native robosuite comparison video
+- `record_moving_conveyor_video.py`: Continuous moving-conveyor demonstration
+- `validate_setup.py`: Installation and environment validation
+- `validate_task_physics.py`: Grasp, release, and contact checks
+- `test_environment.py`: Environment tests
+- `test_experiment_pipeline.py`: Experiment-pipeline tests
+- `guided_long_hard_20261201/`: Exact checkpoints, raw data, summaries, and figures used in the report
+
+## System Requirements
+
+The reported experiment was run with Python 3.9 on macOS.
+
+MuJoCo video recording requires a graphical session. Training, evaluation, and CSV-based plot generation do not require an external dataset.
+
+No dataset download is required. All observations and evaluation data are generated by the simulation.
+
+The final model checkpoints used for the reported results are included at:
 
 ```text
-artifacts/results/guided_long_hard_20261201/models/guided_sac.zip
-artifacts/results/guided_long_hard_20261201/models/guided_td3.zip
+guided_long_hard_20261201/models/guided_sac.zip
+guided_long_hard_20261201/models/guided_td3.zip
 ```
 
-## Setup
+## Installation
 
 Run all commands from the repository root.
 
+Create a Python virtual environment:
+
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
 ```
 
-If a macOS installation attempts to install optional robosuite GUI dependencies
-that are unavailable, install robosuite without optional dependencies and then
-install the remaining requirements:
+Activate the environment on macOS or Linux:
 
 ```bash
-.venv/bin/python -m pip install --no-deps robosuite==1.5.2
-.venv/bin/python -m pip install -r requirements.txt
+source .venv/bin/activate
 ```
 
-## Validate the setup
+Upgrade pip and install the dependencies:
 
 ```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python validate_setup.py
-MPLCONFIGDIR=.mplconfig .venv/bin/python validate_task_physics.py
-MPLCONFIGDIR=.mplconfig .venv/bin/python -m pytest -q
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-These checks verify environment creation, observations and actions, grasp and
-release physics, contact reporting, and the experiment pipeline.
-
-## Reproduce the reported training run
-
-The following command trains both learned methods for 60,000 interactions each
-using seed 0, the hard curriculum, and a residual scale of 0.08:
+If robosuite's optional GUI dependencies cause problems on macOS, install robosuite separately without its optional dependencies:
 
 ```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python run_guided_experiments.py \
+python -m pip install --no-deps robosuite==1.5.2
+python -m pip install -r requirements.txt
+```
+
+## Validate the Setup
+
+Run the setup validation:
+
+```bash
+MPLCONFIGDIR=.mplconfig python validate_setup.py
+```
+
+Run the physics validation:
+
+```bash
+MPLCONFIGDIR=.mplconfig python validate_task_physics.py
+```
+
+Run the automated tests:
+
+```bash
+MPLCONFIGDIR=.mplconfig python -m pytest -q
+```
+
+These checks verify environment creation, observations and actions, conveyor movement, grasp and release behavior, contact reporting, and the experiment pipeline.
+
+## Curriculum Learning
+
+Training used a three-stage curriculum:
+
+1. **Stage 1 — 30% of training**
+   - Conveyor speed: 0.025 m/s
+   - Box clearance: 0.025 m
+
+2. **Stage 2 — 35% of training**
+   - Conveyor speed: 0.040 m/s
+   - Box clearance: 0.016 m
+
+3. **Stage 3 — 35% of training**
+   - Conveyor speed: 0.055 m/s
+   - Box clearance: 0.012 m
+
+During all curriculum stages:
+
+- The box starting position varied by up to 0.045 m.
+- Conveyor speed varied by up to 0.003 m/s.
+
+## Reproduce the Reported Training
+
+The following command trains Guided SAC and Guided TD3 for 60,000 interactions each using seed 0, the hard curriculum, and a residual scale of 0.08:
+
+```bash
+MPLCONFIGDIR=.mplconfig python run_guided_experiments.py \
   --steps 60000 \
   --episodes 10 \
   --residual-scale 0.08 \
@@ -105,21 +167,18 @@ MPLCONFIGDIR=.mplconfig .venv/bin/python run_guided_experiments.py \
   --output artifacts/results/reproduced_final
 ```
 
-The hard curriculum is:
+This command saves the new checkpoints, raw training data, and initial evaluation data under:
 
-1. 30% of training at 0.025 m/s with 0.025 m clearance
-2. 35% of training at 0.040 m/s with 0.016 m clearance
-3. 35% of training at 0.055 m/s with 0.012 m clearance
+```text
+artifacts/results/reproduced_final/
+```
 
-All curriculum stages randomize the box starting position by up to 0.045 m and
-conveyor speed by up to 0.003 m/s.
-
-## Reproduce the 2,160-episode evaluation
+## Reproduce the 2,160-Episode Evaluation
 
 After training finishes, run:
 
 ```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python evaluate_hard_benchmark.py \
+MPLCONFIGDIR=.mplconfig python evaluate_hard_benchmark.py \
   --guided-results artifacts/results/reproduced_final \
   --episodes 20 \
   --residual-scale 0.08 \
@@ -127,85 +186,47 @@ MPLCONFIGDIR=.mplconfig .venv/bin/python evaluate_hard_benchmark.py \
   --clearances 0.018,0.016,0.014,0.012,0.010,0.009
 ```
 
-This creates one raw row per evaluation episode and the aggregate method and
-condition summaries under `artifacts/results/reproduced_final/hard_benchmark/`.
+This evaluates the scripted baseline, Guided SAC, and Guided TD3 for 720 episodes each.
 
-## Reproduce the report figures
+The raw and summarized evaluation results are written to:
 
-Generate the training curves and general method comparison:
+```text
+artifacts/results/reproduced_final/hard_benchmark/
+```
+
+Important output files include:
+
+```text
+hard_evaluation_episodes.csv
+hard_method_summary.csv
+condition_summary.csv
+```
+
+## Reproduce the Report Figures
+
+Generate the training curves and general method-comparison plots:
 
 ```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python plot_guided_results.py \
+MPLCONFIGDIR=.mplconfig python plot_guided_results.py \
   --results-dir artifacts/results/reproduced_final
 ```
 
-Generate the individual success, conveyor-speed, efficiency, collision, and
-threshold charts used in the report:
+Generate the individual success, conveyor-speed, efficiency, collision, and threshold charts:
 
 ```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python create_presentation_charts.py \
+MPLCONFIGDIR=.mplconfig python create_presentation_charts.py \
   --results artifacts/results/reproduced_final
 ```
 
-The charts are written to:
+The individual figures are written to:
 
 ```text
 artifacts/results/reproduced_final/hard_benchmark/presentation_plots/
 ```
 
-To regenerate figures directly from the checked-in reported data without
-retraining, replace `reproduced_final` in the two plotting commands with
-`guided_long_hard_20261201`.
+## Use the Included Checkpoints and Data
 
-## Run the saved policies
+Retraining is not required to inspect or evaluate the exact checkpoints used in the report.
 
-The hard-benchmark command above loads the saved SAC and TD3 checkpoints and
-evaluates both policies deterministically. To evaluate the checked-in report
-checkpoints directly, run:
-
-```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python evaluate_hard_benchmark.py \
-  --guided-results artifacts/results/guided_long_hard_20261201 \
-  --episodes 20 \
-  --residual-scale 0.08 \
-  --speeds 0.035,0.045,0.050,0.055,0.060,0.070 \
-  --clearances 0.018,0.016,0.014,0.012,0.010,0.009
+To evaluate the included Guided
 ```
-
-## Record a visual demonstration
-
-Run video generation from a logged-in graphical session so MuJoCo can access the
-off-screen rendering context:
-
-```bash
-MPLCONFIGDIR=.mplconfig .venv/bin/python record_comparison_video.py \
-  --episodes 2 --stride 4 --max-methods 3
-```
-
-Video rendering is evidence of behavior and is not required to regenerate the
-numerical tables. Generated videos are ignored by Git because they can be large.
-
-## Expected reported results
-
-The checked-in hard benchmark produced:
-
-| Method | Success rate | Successes | Mean rim contacts | Mean episode steps |
-|---|---:|---:|---:|---:|
-| Guided SAC | 100.0% | 720/720 | 3.2 | 46.3 |
-| Guided TD3 | 85.8% | 618/720 | 18.9 | 97.1 |
-| Scripted baseline | 80.3% | 578/720 | 13.4 | 108.7 |
-
-Small runtime differences are expected across machines. The checked-in CSV files
-and checkpoints are the exact artifacts used for the reported tables and plots.
-
-## Final submitted version
-
-Use the GitHub release/tag shown on the repository's Releases page. The final
-commit hash can be obtained with:
-
-```bash
-git rev-parse HEAD
-```
-
-Do not treat an untagged working tree as the submitted version. Create the final
-tag only after confirming that setup, evaluation, and plotting instructions work.
